@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>مصاريفي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f3f4f8;color:#1b1f2a;padding-bottom:84px}
+header{background:#1f2a44;color:#fff;padding:16px 16px 18px}
+header h1{margin:0;font-size:20px}
+.big{font-size:34px;font-weight:700;margin-top:6px}
+.sub{opacity:.8;font-size:13px}
+.tabs{display:flex;gap:6px;padding:10px 12px;position:sticky;top:0;background:#f3f4f8;z-index:2}
+.tabs button{flex:1;padding:10px 0;border:0;border-radius:10px;background:#e3e6ee;font-size:15px;color:#333}
+.tabs button.on{background:#1f2a44;color:#fff}
+.card{background:#fff;border-radius:14px;margin:10px 12px;padding:14px;box-shadow:0 1px 3px #0001}
+.card h2{margin:0 0 10px;font-size:16px}
+label{display:block;font-size:13px;color:#555;margin:10px 0 4px}
+input[type=number],input[type=text]{width:100%;padding:14px;font-size:20px;border:1.5px solid #cfd4e0;border-radius:10px;background:#fff}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cats button{padding:12px 4px;border:1.5px solid #cfd4e0;border-radius:10px;background:#fff;font-size:14px}
+.cats button.on{border-color:#1f2a44;background:#e8ecf8;font-weight:700}
+.sw{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:16px}
+.sw input{width:22px;height:22px}
+.save{width:100%;margin-top:14px;padding:15px;border:0;border-radius:12px;background:#2e7d4f;color:#fff;font-size:18px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee}
+.row:first-of-type{border-top:0}
+.row .m{flex:1}
+.row .a{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;background:#fde8e8;color:#b3261e;border-radius:6px;font-size:12px;padding:1px 6px;margin-inline-start:6px}
+.mini{border:0;background:#eee;border-radius:8px;padding:6px 9px;font-size:13px}
+.bar{height:10px;background:#e6e9f1;border-radius:6px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:#4a6fd8}
+.bar i.warn{background:#e0a100}.bar i.over{background:#c62828}
+.line{display:flex;justify-content:space-between;font-size:15px}
+.red{color:#b3261e}
+.note{font-size:13px;color:#666;margin-top:8px}
+.btn2{width:100%;padding:13px;border:1.5px solid #1f2a44;border-radius:10px;background:#fff;font-size:16px;margin-top:8px}
+.hide{display:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.empty{color:#888;text-align:center;padding:18px 0}
+.lim{display:flex;gap:8px;align-items:center;margin:6px 0}.lim span{flex:1}.lim input{width:110px;font-size:16px;padding:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>مصاريفي</h1>
+  <div class="sub" id="hSub">الشهر ده</div>
+  <div class="big" id="hTot">0 جنيه</div>
+  <div class="sub" id="hUn"></div>
+</header>
+<div class="tabs">
+  <button data-t="add" class="on">إضافة</button>
+  <button data-t="sum">الملخص</button>
+  <button data-t="list">السجل</button>
+  <button data-t="set">إعدادات</button>
+</div>
+
+<section id="t-add">
+  <div class="card">
+    <h2>مصروف جديد</h2>
+    <label>المبلغ (جنيه)</label>
+    <input type="number" id="amt" inputmode="decimal" placeholder="0">
+    <label>النوع</label>
+    <div class="cats" id="cats"></div>
+    <label>ملاحظة (اختياري)</label>
+    <input type="text" id="note" placeholder="مثلاً: قهوة">
+    <div class="sw"><input type="checkbox" id="unn"><label for="unn" style="margin:0;font-size:16px;color:#1b1f2a">ملوش لازمة</label></div>
+    <button class="save" id="save">حفظ</button>
+  </div>
+  <div class="card"><h2>آخر ما سجلته</h2><div id="recent"></div></div>
+</section>
+
+<section id="t-sum" class="hide">
+  <div class="card"><h2>النهارده</h2><div id="sDay"></div></div>
+  <div class="card"><h2>آخر 7 أيام</h2><div id="sWeek"></div></div>
+  <div class="card"><h2>الشهر حسب النوع</h2><div id="sCat"></div></div>
+  <div class="card"><h2>اللي ملوش لازمة (الشهر)</h2><div id="sUn"></div></div>
+</section>
+
+<section id="t-list" class="hide">
+  <div class="card"><h2>كل المصاريف</h2><div id="all"></div></div>
+</section>
+
+<section id="t-set" class="hide">
+  <div class="card">
+    <h2>الحد الأقصى الشهري</h2>
+    <div class="lim"><span><b>الإجمالي</b></span><input type="number" inputmode="numeric" id="limTotal" placeholder="بدون"></div>
+    <div id="limCats"></div>
+    <div class="note">سيب الخانة فاضية لو مش عايز حد. الشريط بيصفر لما توصل 80% وبيحمر لو عديت.</div>
+  </div>
+  <div class="card">
+    <h2>التقرير</h2>
+    <button class="btn2" id="copy">انسخ التقرير</button>
+    <div class="note">بينسخ ملخص الشهر عشان تبعته لي في الشات.</div>
+  </div>
+  <div class="card">
+    <h2>البيانات</h2>
+    <div class="note">كل بياناتك محفوظة على تليفونك بس، مش بتتبعت لأي مكان. لو مسحت بيانات المتصفح أو الأبلكيشن هتتمسح.</div>
+    <button class="btn2" id="wipe" style="border-color:#b3261e;color:#b3261e">مسح كل البيانات</button>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=["أكل وشرب","مواصلات","موبايل ونت","سجاير/قهوة","ملابس","تانى"];
+const K="masrofy.v1";
+let S;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{items:[],limits:{}};
+let cat=CATS[0];
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("مش قادر يحفظ على المتصفح ده")}};
+const fmt=n=>(Math.round(n*100)/100).toLocaleString("en-US")+" جنيه";
+const dkey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
+const sum=a=>a.reduce((s,x)=>s+x.amt,0);
+const today=()=>dkey(Date.now());
+const monthItems=()=>{const m=today().slice(0,7);return S.items.filter(i=>i.d.slice(0,7)===m)};
+const dayLabel=k=>{const [y,m,d]=k.split("-");return d+"/"+m};
+
+$("cats").innerHTML=CATS.map(c=>`<button data-c="${c}">${c}</button>`).join("");
+function paintCats(){document.querySelectorAll("#cats button").forEach(b=>b.classList.toggle("on",b.dataset.c===cat))}
+$("cats").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;paintCats()}};
+document.querySelector(".tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b===e.target));
+  ["add","sum","list","set"].forEach(x=>$("t-"+x).classList.toggle("hide",x!==t));render()};
+
+$("save").onclick=()=>{
+  const a=parseFloat($("amt").value);
+  if(!(a>0)){toast("اكتب المبلغ");return}
+  S.items.push({id:Date.now(),d:new Date().toISOString(),dk:today(),amt:a,cat,note:$("note").value.trim(),un:$("unn").checked});
+  S.items[S.items.length-1].d=S.items[S.items.length-1].dk;
+  save();$("amt").value="";$("note").value="";$("unn").checked=false;toast("اتسجل");render();
+};
+
+function itemRow(i,del){return `<div class="row"><div class="m"><div>${esc(i.cat)}${i.un?'<span class="tag">ملوش لازمة</span>':""}</div><div class="sub" style="color:#777">${dayLabel(i.d)}${i.note?" · "+esc(i.note):""}</div></div><div class="a">${fmt(i.amt)}</div><button class="mini" data-flag="${i.id}">${i.un?"شيل العلامة":"علّم"}</button>${del?`<button class="mini" data-del="${i.id}">حذف</button>`:""}</div>`}
+function barHtml(v,l){if(!l)return "";const p=v/l*100;return `<div class="bar"><i class="${p>100?"over":p>=80?"warn":""}" style="width:${Math.min(p,100)}%"></i></div>`}
+function byCat(items){const m={};CATS.forEach(c=>m[c]=0);items.forEach(i=>m[i.cat]=(m[i.cat]||0)+i.amt);return m}
+
+function render(){
+  const mi=monthItems(),tot=sum(mi),un=sum(mi.filter(i=>i.un));
+  $("hTot").textContent=fmt(tot);
+  $("hUn").textContent=mi.length?("منهم ملوش لازمة: "+fmt(un)+" ("+Math.round(tot?un/tot*100:0)+"%)"):"لسه مفيش مصاريف الشهر ده";
+  paintCats();
+  const rec=S.items.slice(-5).reverse();
+  $("recent").innerHTML=rec.length?rec.map(i=>itemRow(i,false)).join(""):'<div class="empty">مفيش حاجة لسه</div>';
+  // sum
+  const td=S.items.filter(i=>i.d===today());
+  $("sDay").innerHTML=`<div class="line"><span>الإجمالي</span><b>${fmt(sum(td))}</b></div><div class="line red"><span>ملوش لازمة</span><b>${fmt(sum(td.filter(i=>i.un)))}</b></div>`;
+  let w="",wt=0;
+  for(let k=6;k>=0;k--){const dk=dkey(Date.now()-k*864e5);const it=S.items.filter(i=>i.d===dk);const s=sum(it);wt+=s;w+=`<div class="line"><span>${dayLabel(dk)}</span><b>${fmt(s)}</b></div>`}
+  $("sWeek").innerHTML=w+`<div class="line" style="border-top:1px solid #eee;margin-top:6px;padding-top:6px"><span>المجموع</span><b>${fmt(wt)}</b></div>`;
+  const bc=byCat(mi),lim=S.limits;
+  const tl=lim.total;let h="";
+  if(tl)h+=`<div style="margin-bottom:12px"><div class="line"><span><b>الإجمالي</b></span><span>${fmt(tot)} من ${fmt(tl)}</span></div>${barHtml(tot,tl)}</div>`;
+  const mx=Math.max(1,...Object.values(bc));
+  h+=Object.keys(bc).filter(c=>bc[c]>0||lim[c]).sort((a,b)=>bc[b]-bc[a]).map(c=>`<div style="margin:10px 0"><div class="line"><span>${esc(c)}</span><span>${fmt(bc[c])}${lim[c]?" من "+fmt(lim[c]):""}</span></div>${lim[c]?barHtml(bc[c],lim[c]):barHtml(bc[c],mx)}</div>`).join("");
+  $("sCat").innerHTML=mi.length?h:'<div class="empty">مفيش بيانات</div>';
+  const ui=mi.filter(i=>i.un);const ub=byCat(ui);
+  $("sUn").innerHTML=ui.length?`<div class="line red"><b>الإجمالي</b><b>${fmt(un)}</b></div>`+Object.keys(ub).filter(c=>ub[c]>0).sort((a,b)=>ub[b]-ub[a]).map(c=>`<div class="line" style="margin-top:6px"><span>${esc(c)}</span><span>${fmt(ub[c])}</span></div>`).join("")+`<div class="note">لو قللت ده نص، هتوفر حوالي ${fmt(un/2)} في الشهر.</div>`:'<div class="empty">لسه معلمتش حاجة "ملوش لازمة"</div>';
+  $("all").innerHTML=S.items.length?S.items.slice().reverse().map(i=>itemRow(i,true)).join(""):'<div class="empty">مفيش مصاريف</div>';
+  $("limTotal").value=lim.total||"";
+  if(!$("limCats").children.length)$("limCats").innerHTML=CATS.map(c=>`<div class="lim"><span>${c}</span><input type="number" inputmode="numeric" data-lc="${c}" placeholder="بدون"></div>`).join("");
+  document.querySelectorAll("[data-lc]").forEach(x=>x.value=lim[x.dataset.lc]||"");
+}
+document.body.addEventListener("click",e=>{
+  const f=e.target.dataset.flag,d=e.target.dataset.del;
+  if(f){const i=S.items.find(x=>x.id==f);i.un=!i.un;save();render()}
+  if(d){if(e.target.dataset.sure){S.items=S.items.filter(x=>x.id!=d);save();render()}else{e.target.dataset.sure=1;e.target.textContent="متأكد؟";setTimeout(()=>{e.target.dataset.sure="";e.target.textContent="حذف"},2500)}}
+});
+document.body.addEventListener("change",e=>{
+  if(e.target.id==="limTotal"){S.limits.total=parseFloat(e.target.value)||0;save();render()}
+  if(e.target.dataset.lc){S.limits[e.target.dataset.lc]=parseFloat(e.target.value)||0;save();render()}
+});
+$("wipe").onclick=function(){if(this.dataset.s){S={items:[],limits:{}};save();this.dataset.s="";this.textContent="مسح كل البيانات";render();toast("اتمسحت")}else{this.dataset.s=1;this.textContent="دوس تاني للتأكيد";setTimeout(()=>{this.dataset.s="";this.textContent="مسح كل البيانات"},3000)}};
+$("copy").onclick=async()=>{
+  const mi=monthItems(),tot=sum(mi),un=sum(mi.filter(i=>i.un)),bc=byCat(mi);
+  let t="تقرير مصاريفي - "+today().slice(0,7)+"\nالإجمالي: "+fmt(tot)+"\nملوش لازمة: "+fmt(un)+"\n";
+  Object.keys(bc).filter(c=>bc[c]>0).forEach(c=>t+="- "+c+": "+fmt(bc[c])+"\n");
+  t+="\nالتفاصيل:\n"+mi.map(i=>i.d+" | "+i.cat+" | "+i.amt+(i.un?" | ملوش لازمة":"")+(i.note?" | "+i.note:"")).join("\n");
+  try{await navigator.clipboard.writeText(t);toast("اتنسخ، الصقه في الشات")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("اتنسخ، الصقه في الشات")}catch(_){toast("النسخ فشل")}ta.remove()}
+};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
