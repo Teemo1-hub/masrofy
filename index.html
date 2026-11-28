@@ -47,10 +47,32 @@ input[type=number],input[type=text]{width:100%;padding:14px;font-size:20px;borde
 .toast.show{opacity:1}
 .empty{color:#888;text-align:center;padding:18px 0}
 .lim{display:flex;gap:8px;align-items:center;margin:6px 0}.lim span{flex:1}.lim input{width:110px;font-size:16px;padding:8px}
+
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #dde;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:12px;color:#667}
+.nav button b{display:block;font-size:20px;font-weight:400}
+.nav button.on{color:#1f2a44;font-weight:700}
+.top{background:#1f2a44;color:#fff;padding:16px}
+.top h1{margin:0;font-size:20px}
+.task{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee}
+.task:first-of-type{border-top:0}
+.task input{width:24px;height:24px}
+.task .m{flex:1}.task.d .m{text-decoration:line-through;color:#999}
+.hint{font-size:13px;color:#667;margin:4px 0}
+.g{margin:10px 12px}
+.g .bar i{background:#2e7d4f}
+.two{display:flex;gap:8px}.two input{flex:1}
+.pill{display:inline-block;background:#e8ecf8;border-radius:14px;padding:5px 11px;font-size:13px;margin:3px 3px 0 0}
+.badge{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #eee}
+.badge:first-of-type{border-top:0}.badge .e{font-size:26px}.badge.off{opacity:.35}
+.soft{background:#eef6f0;border-radius:12px;padding:12px;margin-top:10px;font-size:15px;line-height:1.7}
+.timer{font-size:44px;text-align:center;font-weight:700;margin:8px 0}
+.btn3{padding:12px 16px;border:0;border-radius:10px;background:#2e7d4f;color:#fff;font-size:16px}
+.btn3.g2{background:#e3e6ee;color:#223}
 </style>
 </head>
 <body>
-<header>
+<div id="v-money" class="hide"><header>
   <h1>مصاريفي</h1>
   <div class="sub" id="hSub">الشهر ده</div>
   <div class="big" id="hTot">0 جنيه</div>
@@ -107,6 +129,58 @@ input[type=number],input[type=text]{width:100%;padding:14px;font-size:20px;borde
     <button class="btn2" id="wipe" style="border-color:#b3261e;color:#b3261e">مسح كل البيانات</button>
   </div>
 </section>
+</div>
+
+<div id="v-today">
+  <div class="top"><h1 id="tHi">يومك</h1><div class="sub" id="tDate"></div></div>
+  <div class="card"><h2>مهام النهارده</h2>
+    <div class="two"><input type="text" id="tTxt" placeholder="مهمة جديدة"><input type="text" id="tWhen" placeholder="الوقت" style="max-width:110px"></div>
+    <button class="save" id="tAdd" style="margin-top:10px;padding:12px;font-size:16px">إضافة</button>
+    <div id="tList" style="margin-top:8px"></div>
+    <div class="hint" id="tNote"></div>
+  </div>
+  <div class="card"><h2 id="hTitle">يومي الهادي</h2>
+    <div class="hint">ده بيني وبينك بس. مفيش حد بيشوفه. اسم العادة اختياري، وتقدر تسيبه فاضي.</div>
+    <input type="text" id="hName" placeholder="اسم للتحدي (اختياري)" style="font-size:16px;padding:10px;margin:6px 0">
+    <div style="display:flex;justify-content:space-around;margin:10px 0;text-align:center">
+      <div><div style="font-size:30px;font-weight:700" id="hStreak">0</div><div class="hint">أيام ورا بعض</div></div>
+      <div><div style="font-size:30px;font-weight:700" id="hBest">0</div><div class="hint">أطول مدة</div></div>
+      <div><div style="font-size:30px;font-weight:700" id="hTotal">0</div><div class="hint">أيام كويسة</div></div>
+    </div>
+    <div id="hAsk"></div>
+    <div class="soft" id="hMsg"></div>
+  </div>
+  <div class="card"><h2>لو الرغبة جت دلوقتي</h2>
+    <div class="hint">الرغبة بتطلع وبتنزل لوحدها غالباً في حوالي 10 دقايق. خلّي الوقت ده يعدّي بحاجة تانية:</div>
+    <div class="timer" id="uTime">10:00</div>
+    <div class="two"><button class="btn3" id="uGo" style="flex:1">ابدأ 10 دقايق</button><button class="btn3 g2" id="uStop" style="flex:1">وقف</button></div>
+    <div id="uIdeas" class="soft"></div>
+  </div>
+</div>
+
+<div id="v-goals" class="hide">
+  <div class="top"><h1>أهدافي</h1><div class="sub">حوّش خطوة خطوة</div></div>
+  <div class="card"><h2>هدف جديد</h2>
+    <div><span class="pill" data-gs="تركيب/علاج الأسنان">الأسنان</span><span class="pill" data-gs="هدوم جديدة">هدوم</span><span class="pill" data-gs="سداد الديون">سداد ديون</span></div>
+    <label>اسم الهدف</label><input type="text" id="gName" placeholder="اسم الهدف">
+    <label>المبلغ المطلوب (جنيه)</label><input type="number" id="gTarget" inputmode="numeric" placeholder="0">
+    <button class="save" id="gAdd" style="padding:12px;font-size:16px">إضافة الهدف</button>
+  </div>
+  <div id="gList"></div>
+</div>
+
+<div id="v-ach" class="hide">
+  <div class="top"><h1>إنجازاتي</h1><div class="sub" id="aSub"></div></div>
+  <div class="card" id="aList"></div>
+</div>
+
+<div class="nav" id="nav">
+  <button data-v="today" class="on">يومي</button>
+  <button data-v="money">مصاريفي</button>
+  <button data-v="goals">أهدافي</button>
+  <button data-v="ach">إنجازاتي</button>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -114,7 +188,7 @@ const CATS=["أكل وشرب","مواصلات","موبايل ونت","سجاير
 const K="masrofy.v1";
 let S;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-S=S||{items:[],limits:{}};
+S=S||{items:[],limits:{}};S.tasks=S.tasks||[];S.goals=S.goals||[];S.hab=S.hab||{name:"",days:{},best:0};S.done=S.done||{};
 let cat=CATS[0];
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("مش قادر يحفظ على المتصفح ده")}};
@@ -181,7 +255,7 @@ document.body.addEventListener("change",e=>{
   if(e.target.id==="limTotal"){S.limits.total=parseFloat(e.target.value)||0;save();render()}
   if(e.target.dataset.lc){S.limits[e.target.dataset.lc]=parseFloat(e.target.value)||0;save();render()}
 });
-$("wipe").onclick=function(){if(this.dataset.s){S={items:[],limits:{}};save();this.dataset.s="";this.textContent="مسح كل البيانات";render();toast("اتمسحت")}else{this.dataset.s=1;this.textContent="دوس تاني للتأكيد";setTimeout(()=>{this.dataset.s="";this.textContent="مسح كل البيانات"},3000)}};
+$("wipe").onclick=function(){if(this.dataset.s){S={items:[],limits:{},tasks:[],goals:[],hab:{name:"",days:{},best:0},done:{}};save();this.dataset.s="";this.textContent="مسح كل البيانات";render();toast("اتمسحت")}else{this.dataset.s=1;this.textContent="دوس تاني للتأكيد";setTimeout(()=>{this.dataset.s="";this.textContent="مسح كل البيانات"},3000)}};
 $("copy").onclick=async()=>{
   const mi=monthItems(),tot=sum(mi),un=sum(mi.filter(i=>i.un)),bc=byCat(mi);
   let t="تقرير مصاريفي - "+today().slice(0,7)+"\nالإجمالي: "+fmt(tot)+"\nملوش لازمة: "+fmt(un)+"\n";
@@ -189,7 +263,75 @@ $("copy").onclick=async()=>{
   t+="\nالتفاصيل:\n"+mi.map(i=>i.d+" | "+i.cat+" | "+i.amt+(i.un?" | ملوش لازمة":"")+(i.note?" | "+i.note:"")).join("\n");
   try{await navigator.clipboard.writeText(t);toast("اتنسخ، الصقه في الشات")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("اتنسخ، الصقه في الشات")}catch(_){toast("النسخ فشل")}ta.remove()}
 };
-render();
+
+// ---- v2: يومي / أهداف / إنجازات
+const todayK=()=>dkey(Date.now());
+const IDEAS=["اشرب كوباية مية كبيرة","انزل امشي 10 دقايق بره","شادو بوكسينج أو تمرين خفيف","كلّم حد قريب منك","غيّر المكان اللي قاعد فيه"];
+const OK_MSG=["حلو أوي. يوم كمان عدّى.","كل يوم بيتحسب. كمّل.","شغلك كويس، بالراحة وبخطوات صغيرة."];
+const SLIP_MSG="مفيش مشكلة. اليوم ده مش بيمسح اللي فات. بنبدأ من النهارده بهدوء.";
+function streak(){let n=0,d=Date.now();const H=S.hab.days;if(H[dkey(d)]!==1)d-=864e5;while(H[dkey(d)]===1){n++;d-=864e5}return n}
+function renderToday(){
+  const t=todayK();
+  $("tDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+  const tl=S.tasks.filter(x=>x.d===t||(!x.done&&x.d<t));
+  $("tList").innerHTML=tl.length?tl.map(x=>`<div class="task ${x.done?"d":""}"><input type="checkbox" data-tk="${x.id}" ${x.done?"checked":""}><div class="m">${esc(x.txt)}${x.when?` <span class="hint">· ${esc(x.when)}</span>`:""}${(!x.done&&x.d<t)?' <span class="hint">· من قبل كده</span>':""}</div><button class="mini" data-td="${x.id}">شيل</button></div>`).join(""):'<div class="empty">مفيش مهام لسه</div>';
+  const dn=tl.filter(x=>x.done).length;
+  $("tNote").textContent=tl.length?`خلصت ${dn} من ${tl.length}`:"";
+  $("hTitle").textContent=S.hab.name?S.hab.name:"يومي الهادي";
+  if(document.activeElement!==$("hName"))$("hName").value=S.hab.name||"";
+  const st=streak(),H=S.hab.days,tot=Object.values(H).filter(v=>v===1).length;
+  S.hab.best=Math.max(S.hab.best||0,st);
+  $("hStreak").textContent=st;$("hBest").textContent=S.hab.best;$("hTotal").textContent=tot;
+  const v=H[t];
+  $("hAsk").innerHTML=v===undefined?`<div class="hint" style="font-size:15px">اليوم ده عدّى زي ما أنت عايز؟ (جاوب آخر اليوم)</div><div class="two"><button class="btn3" data-hy="1" style="flex:1">أيوه</button><button class="btn3 g2" data-hy="0" style="flex:1">لأ</button></div>`:`<div class="hint">اتسجل اليوم. <button class="mini" data-hundo="1">غيّر</button></div>`;
+  $("hMsg").textContent=v===0?SLIP_MSG:v===1?OK_MSG[st%OK_MSG.length]:"أنت مش لازم تكون مثالي. المهم تكمّل.";
+  $("uIdeas").innerHTML=IDEAS.map(x=>"• "+x).join("<br>");
+}
+function renderGoals(){
+  $("gList").innerHTML=S.goals.length?S.goals.map(g=>{const p=Math.min(100,Math.round(g.saved/g.target*100));return `<div class="card g"><div class="line"><b>${esc(g.name)}</b><span>${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div><div class="line" style="margin-top:6px"><span>${fmt(g.saved)} من ${fmt(g.target)}</span><span class="hint">باقي ${fmt(Math.max(0,g.target-g.saved))}</span></div><div class="two" style="margin-top:8px"><input type="number" inputmode="numeric" placeholder="مبلغ" data-ga="${g.id}" style="font-size:16px;padding:8px"><button class="btn3" data-gadd="${g.id}">ضيف</button><button class="mini" data-gdel="${g.id}">حذف</button></div></div>`}).join(""):'<div class="card empty">مفيش أهداف لسه. اختار واحد من فوق.</div>';
+}
+function badges(){
+  const tdone=S.tasks.filter(x=>x.done).length,st=Math.max(streak(),S.hab.best||0),gp=S.goals.map(g=>g.saved/g.target);
+  return [
+   ["★","سجلت أول مصروف",S.items.length>=1],
+   ["★","خلصت أول مهمة",tdone>=1],
+   ["★","خلصت 10 مهام",tdone>=10],
+   ["★","3 أيام كويسة ورا بعض",st>=3],
+   ["★","7 أيام كويسة ورا بعض",st>=7],
+   ["★","30 يوم كويس ورا بعض",st>=30],
+   ["★","حطيت أول هدف",S.goals.length>=1],
+   ["★","وصلت 25% من هدف",gp.some(x=>x>=.25)],
+   ["★","وصلت 50% من هدف",gp.some(x=>x>=.5)],
+   ["★","حققت هدف كامل",gp.some(x=>x>=1)]];
+}
+function renderAch(){
+  const b=badges(),n=b.filter(x=>x[2]).length;
+  $("aSub").textContent=`فتحت ${n} من ${b.length}`;
+  $("aList").innerHTML=b.map(x=>`<div class="badge ${x[2]?"":"off"}"><div class="e">${x[0]}</div><div>${x[1]}</div></div>`).join("");
+}
+function renderV2(){renderToday();renderGoals();renderAch();save()}
+let curV="today";
+function showV(v){curV=v;["today","money","goals","ach"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render();renderV2();scrollTo(0,0)}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)showV(b.dataset.v)};
+$("tAdd").onclick=()=>{const t=$("tTxt").value.trim();if(!t){toast("اكتب المهمة");return}S.tasks.push({id:Date.now(),txt:t,when:$("tWhen").value.trim(),d:todayK(),done:false});$("tTxt").value="";$("tWhen").value="";renderV2()};
+$("hName").onchange=e=>{S.hab.name=e.target.value.trim();renderV2()};
+document.body.addEventListener("click",e=>{
+  const d=e.target.dataset;
+  if(d.td){S.tasks=S.tasks.filter(x=>x.id!=d.td);renderV2()}
+  if(d.hy!==undefined){S.hab.days[todayK()]=+d.hy;renderV2()}
+  if(d.hundo){delete S.hab.days[todayK()];renderV2()}
+  if(d.gs){$("gName").value=d.gs}
+  if(d.gadd){const i=document.querySelector(`[data-ga="${d.gadd}"]`),a=parseFloat(i.value);if(a>0){S.goals.find(g=>g.id==d.gadd).saved+=a;renderV2();toast("اتضاف")}}
+  if(d.gdel){if(e.target.dataset.sure){S.goals=S.goals.filter(g=>g.id!=d.gdel);renderV2()}else{e.target.dataset.sure=1;e.target.textContent="متأكد؟";setTimeout(()=>{e.target.dataset.sure="";e.target.textContent="حذف"},2500)}}
+});
+document.body.addEventListener("change",e=>{if(e.target.dataset.tk){const t=S.tasks.find(x=>x.id==e.target.dataset.tk);t.done=e.target.checked;renderV2()}});
+$("gAdd").onclick=()=>{const n=$("gName").value.trim(),t=parseFloat($("gTarget").value);if(!n||!(t>0)){toast("اكتب الاسم والمبلغ");return}S.goals.push({id:Date.now(),name:n,target:t,saved:0});$("gName").value="";$("gTarget").value="";renderV2()};
+let tm=null,left=600;
+const paintT=()=>{$("uTime").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0")};
+$("uGo").onclick=()=>{clearInterval(tm);left=600;paintT();tm=setInterval(()=>{left--;paintT();if(left<=0){clearInterval(tm);toast("عدّت 10 دقايق. برافو عليك");if(navigator.vibrate)navigator.vibrate(300)}},1000)};
+$("uStop").onclick=()=>{clearInterval(tm);left=600;paintT()};
+showV("today");
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
